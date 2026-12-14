@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Luna School 3D — Cinematic Indoor Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="overlay active">
+      <div class="loading-card">
+        <div class="badge">3D INDOOR SCHOOL • VRM SHOWCASE</div>
+        <h1>Luna School 3D</h1>
+        <p class="subtitle">Cinematic Lighting, Bloom & Interactive VRM</p>
+        <div class="progress-wrap">
+          <div id="loading-bar" class="progress-bar"></div>
+        </div>
+        <p id="loading-text">Memuat interior sekolah & 3 karakter VRM...</p>
+      </div>
+    </div>
+
+    <!-- Top HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="glass-pill title-pill">
+          <span class="dot-live"></span>
+          <span>SMA Harapan — Indoor 3D</span>
+        </div>
+        <div class="cam-presets">
+          <button class="cam-btn active" data-cam="follow">1. Follow</button>
+          <button class="cam-btn" data-cam="wide">2. Wide Kelas</button>
+          <button class="cam-btn" data-cam="portrait">3. Portrait</button>
+          <button class="cam-btn" data-cam="orbit">4. Orbit</button>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-audio" class="icon-btn" title="Musik & Suara">🔊</button>
+        <button id="btn-time" class="pill-btn" title="Ganti Pencahayaan">☀️ Pagi</button>
+        <button id="btn-bio" class="pill-btn" title="Website & X">0xfahmi.site</button>
+        <button id="btn-menu" class="icon-btn" title="Ganti VRM & Pengaturan">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Studio Pose & Expression Bar -->
+    <aside id="studio-panel" class="hidden">
+      <div class="studio-group">
+        <span class="studio-label">POSE</span>
+        <div class="studio-btns">
+          <button class="mini-btn active" data-pose="idle">Berdiri</button>
+          <button class="mini-btn" data-pose="sit">Duduk</button>
+          <button class="mini-btn" data-pose="wave">Lambai</button>
+        </div>
+      </div>
+      <div class="studio-group">
+        <span class="studio-label">EKSPRESI</span>
+        <div class="studio-btns">
+          <button class="mini-btn active" data-emo="neutral">Normal</button>
+          <button class="mini-btn" data-emo="joy">Senang</button>
+          <button class="mini-btn" data-emo="fun">Santai</button>
+          <button class="mini-btn" data-emo="angry">Kesal</button>
+          <button class="mini-btn" data-emo="sorrow">Sedih</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Interaction Prompt -->
+    <div id="interact-prompt" class="hidden">
+      <span class="key-cap">F</span>
+      <span id="interact-label">Sapa Bu Guru</span>
+    </div>
+
+    <!-- Controls Hint -->
+    <div id="controls-hint" class="hidden">
+      <span><b>WASD</b> Jalan</span>
+      <span><b>Shift</b> Lari</span>
+      <span><b>Panah / Mouse</b> Kamera</span>
+      <span><b>Q / E / Scroll</b> Zoom</span>
+      <span><b>F</b> Sapa</span>
+    </div>
+
+    <!-- Mobile Touch -->
+    <div id="touch-controls" class="hidden">
+      <div id="joystick-zone"><div id="joystick-knob"></div></div>
+      <button id="touch-interact" class="touch-btn hidden">Sapa</button>
+    </div>
+
+    <!-- Dialogue Overlay -->
+    <div id="dialogue-box" class="hidden">
+      <div class="dialogue-head">
+        <span id="dialogue-speaker" class="speaker-badge">Bu Guru</span>
+      </div>
+      <p id="dialogue-text"></p>
+      <button id="dialogue-close" class="next-btn">Tutup ✕</button>
+    </div>
+
+    <!-- Minimal Bio Modal (Website & X only) -->
+    <div id="bio-modal" class="overlay">
+      <div class="modal-card bio-card">
+        <div class="modal-top">
+          <h2>Fahmi <span class="ens-tag">0xfahmi.eth</span></h2>
+          <button id="btn-close-bio" class="close-btn">✕</button>
+        </div>
+        <div class="bio-links">
+          <a href="https://0xfahmi.site" target="_blank" rel="noopener noreferrer" class="bio-link-btn primary">
+            🌐 0xfahmi.site
+          </a>
+          <a href="https://x.com/mfahmi_btc" target="_blank" rel="noopener noreferrer" class="bio-link-btn">
+            𝕏 @mfahmi_btc
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings & VRM Swap Modal -->
+    <div id="menu-modal" class="overlay">
+      <div class="modal-card">
+        <div class="modal-top">
+          <h2>Pengaturan & Ganti VRM</h2>
+          <button id="btn-close-menu" class="close-btn">✕</button>
+        </div>
+        <div class="vrm-slots">
+          <label class="vrm-slot">
+            <span>Luna (Pemain)</span>
+            <input type="file" accept=".vrm" data-slot="luna" />
+          </label>
+          <label class="vrm-slot">
+            <span>Bu Guru</span>
+            <input type="file" accept=".vrm" data-slot="guru" />
+          </label>
+          <label class="vrm-slot">
+            <span>Teman Luna</span>
+            <input type="file" accept=".vrm" data-slot="teman" />
+          </label>
+        </div>
+        <label class="toggle-row">
+          <span>Efek Bloom Sinematik</span>
+          <input type="checkbox" id="toggle-bloom" checked />
+        </label>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
